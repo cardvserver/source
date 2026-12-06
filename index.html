@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Strict no-zoom viewport configuration -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+  <title>kukku</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Cute & Stylish Google Fonts for "kukku" -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+  <style>
+    /* Global Anti-Copy, Anti-Selection & Touch Lock */
+    * {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #050508;
+      color: #ffffff;
+      overflow: hidden;
+      touch-action: manipulation;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Fixed Full-Screen Dark Background with bg.png + sleek fallback */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: #050508;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.14), transparent 55%),
+        radial-gradient(circle at 80% 85%, rgba(236, 72, 153, 0.10), transparent 50%),
+        url('bg.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: brightness(0.45) contrast(1.08);
+      pointer-events: none;
+    }
+
+    /* Subtle dark vignette overlay for depth */
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(4, 4, 7, 0.72) 0%,
+        rgba(4, 4, 7, 0.45) 45%,
+        rgba(4, 4, 7, 0.85) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Main Snap-Scroll Container */
+    .snap-feed {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE/Edge */
+      touch-action: pan-y;
+    }
+
+    .snap-feed::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+
+    /* Profile Header Snap Section */
+    .profile-snap-section {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      min-height: 36dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 1.25rem;
+      position: relative;
+    }
+
+    /* Glowing Profile Ring */
+    .avatar-ring {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      padding: 3.5px;
+      background: linear-gradient(135deg, #f472b6, #c084fc, #60a5fa, #f472b6);
+      background-size: 300% 300%;
+      animation: ringShimmer 5s ease infinite;
+      box-shadow:
+        0 0 28px rgba(236, 72, 153, 0.45),
+        0 0 55px rgba(168, 85, 247, 0.25);
+    }
+
+    @keyframes ringShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: #0d0d14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Cute Glowing "kukku" Typography */
+    .kukku-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.1rem, 6vw, 2.75rem);
+      letter-spacing: 0.04em;
+      margin-top: 0.75rem;
+      background: linear-gradient(90deg, #ffffff 0%, #f9a8d4 45%, #d8b4fe 75%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShine 3.8s linear infinite, glowPulse 2.6s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.65));
+    }
+
+    @keyframes textShine {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    @keyframes glowPulse {
+      from {
+        filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.5)) drop-shadow(0 0 18px rgba(192, 132, 252, 0.35));
+        transform: scale(1);
+      }
+      to {
+        filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.9)) drop-shadow(0 0 30px rgba(192, 132, 252, 0.65));
+        transform: scale(1.03);
+      }
+    }
+
+    /* Each Snap Slide for Reel or Photo */
+    .media-snap-slide {
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+    }
+
+    /* Sleek Glassmorphic Dark Media Card */
+    .media-card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: min(84dvh, 760px);
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(14, 14, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.88),
+        0 0 35px rgba(168, 85, 247, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transform: scale(0.95);
+      opacity: 0.65;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.55s ease;
+      touch-action: manipulation;
+    }
+
+    .media-snap-slide.is-active .media-card {
+      transform: scale(1);
+      opacity: 1;
+      box-shadow:
+        0 30px 70px -12px rgba(0, 0, 0, 0.95),
+        0 0 42px rgba(236, 72, 153, 0.18);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .media-card img,
+    .media-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-user-drag: none;
+    }
+
+    /* Subtle edge gloss inside card */
+    .media-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    /* Minimal Breathing Loader Dots */
+    .silent-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 45dvh;
+    }
+
+    .silent-loader span {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #f472b6, #c084fc);
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+
+    .silent-loader span:nth-child(2) { animation-delay: 0.2s; }
+    .silent-loader span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.55); opacity: 0.35; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 6s linear infinite;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+
+  <!-- Fixed Full-Dark Background -->
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Top Corner Background Music Toggle Button -->
+  <button id="music-toggle-btn" class="fixed top-4 right-4 z-50 w-11 h-11 rounded-full flex items-center justify-center bg-zinc-900/80 border border-white/15 backdrop-blur-md shadow-lg text-white transition-transform active:scale-95" aria-label="Toggle Music">
+    <svg id="music-icon" class="w-5 h-5 text-pink-400 animate-spin-slow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+    </svg>
+  </button>
+
+  <!-- Hidden Background Music Element -->
+  <audio id="bg-audio" loop preload="auto" playsinline style="display:none;"></audio>
+
+  <!-- Main Vertical Snap-Scroll Showcase -->
+  <main id="snap-feed" class="snap-feed">
+    <!-- Top Profile Header -->
+    <header class="profile-snap-section">
+      <div class="avatar-ring">
+        <div class="avatar-inner">
+          <img
+            id="profile-img"
+            src="profile.png"
+            alt="kukku"
+            draggable="false"
+            onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><defs><linearGradient id=%22g%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22><stop offset=%220%25%22 stop-color=%22%231e1b2e%22/><stop offset=%22100%25%22 stop-color=%22%2309090f%22/></linearGradient></defs><rect width=%22200%22 height=%22200%22 fill=%22url(%23g)%22/><circle cx=%22100%22 cy=%2278%22 r=%2234%22 fill=%22%23f472b6%22 opacity=%220.85%22/><path d=%22M42 178 C42 136, 158 136, 158 178%22 fill=%22%23c084fc%22 opacity=%220.85%22/></svg>';"
+          />
+        </div>
+      </div>
+      <h1 class="kukku-title">kukku</h1>
+    </header>
+
+    <!-- Initial Minimal Visual Loader -->
+    <div id="initial-loader" class="silent-loader" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <!-- Dynamic Infinite Snap Feed Container -->
+    <div id="feed-items"></div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. STRICT ANTI-COPY, ANTI-INSPECT & NO-ZOOM PROTECTION
+         ========================================================================= */
+      document.addEventListener('contextmenu', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('copy', (e) => e.preventDefault());
+      document.addEventListener('cut', (e) => e.preventDefault());
+      document.addEventListener('selectstart', (e) => e.preventDefault());
+      document.addEventListener('dragstart', (e) => e.preventDefault());
+
+      document.addEventListener('keydown', (e) => {
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          ['c', 'C', 'u', 'U', 's', 'S', 'a', 'A', 'p', 'P', '+', '-', '=', '0'].includes(e.key)
+        ) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
+
+      // Prevent pinch zoom and double tap zoom on mobile
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
+
+      /* =========================================================================
+         2. BACKGROUND MUSIC & TOP CORNER TOGGLE ENGINE
+         ========================================================================= */
+      const bgAudio = document.getElementById('bg-audio');
+      const musicToggleBtn = document.getElementById('music-toggle-btn');
+      const musicIcon = document.getElementById('music-icon');
+      
+      let audioStarted = false;
+      let userWantsMusic = true;
+      let pausedByVideo = false;
+
+      function updateMusicUI(isPlaying) {
+        if (isPlaying) {
+          musicIcon.classList.remove('opacity-40', 'animate-none');
+          musicIcon.classList.add('animate-spin-slow', 'text-pink-400');
+          musicToggleBtn.style.borderColor = 'rgba(244, 114, 182, 0.4)';
+        } else {
+          musicIcon.classList.remove('animate-spin-slow', 'text-pink-400');
+          musicIcon.classList.add('opacity-40');
+          musicToggleBtn.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+        }
+      }
+
+      async function initBackgroundAudio() {
+        const audioCandidates = ['bg.mp3', 'music.mp3', 'audio.mp3', 'song.mp3'];
+        let foundSrc = null;
+
+        for (const candidate of audioCandidates) {
+          try {
+            const res = await fetch(candidate, { method: 'HEAD' });
+            if (res.ok) {
+              foundSrc = candidate;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (foundSrc) {
+          bgAudio.src = foundSrc;
+          bgAudio.volume = 0.65;
+        }
+      }
+
+      musicToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bgAudio.paused) {
+          userWantsMusic = true;
+          pausedByVideo = false;
+          bgAudio.play().then(() => {
+            audioStarted = true;
+            updateMusicUI(true);
+          }).catch(() => {});
+        } else {
+          userWantsMusic = false;
+          pausedByVideo = false;
+          bgAudio.pause();
+          updateMusicUI(false);
+        }
+      });
+
+      function unlockAudioOnGesture() {
+        if (audioStarted) return;
+        if (bgAudio.src && userWantsMusic) {
+          bgAudio.play()
+            .then(() => {
+              audioStarted = true;
+              updateMusicUI(true);
+            })
+            .catch(() => {});
+        }
+      }
+
+      ['pointerdown', 'touchstart', 'click', 'scroll', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, unlockAudioOnGesture, { passive: true });
+      });
+
+
+      /* =========================================================================
+         3. SILENT MEDIA SCANNER & RENDERER (data1.mp4 / data1.png -> data100)
+         ========================================================================= */
+      const MAX_INDEX = 100;
+      const feedContainer = document.getElementById('feed-items');
+      const snapFeed = document.getElementById('snap-feed');
+      const initialLoader = document.getElementById('initial-loader');
+
+      let discoveredMedia = [];
+      let renderCursor = 0;
+      let isAppending = false;
+
+      function probeFileExists(url, type) {
+        return new Promise((resolve) => {
+          fetch(url, { method: 'HEAD' })
+            .then((res) => resolve(res.ok))
+            .catch(() => {
+              if (type === 'image') {
+                const img = new Image();
+                img.onload = () => resolve(true);
+                img.onerror = () => resolve(false);
+                img.src = url;
+              } else {
+                const vid = document.createElement('video');
+                vid.preload = 'metadata';
+                vid.onloadedmetadata = () => { vid.src = ''; resolve(true); };
+                vid.onerror = () => resolve(false);
+                vid.src = url;
+              }
+            });
+        });
+      }
+
+      async function checkIndexMedia(index) {
+        const mp4Path = `data${index}.mp4`;
+        const pngPath = `data${index}.png`;
+        const [hasMp4, hasPng] = await Promise.all([
+          probeFileExists(mp4Path, 'video'),
+          probeFileExists(pngPath, 'image')
+        ]);
+        if (hasMp4) return { index, type: 'video', src: mp4Path };
+        if (hasPng) return { index, type: 'image', src: pngPath };
+        return null;
+      }
+
+      const fallbackDemoMedia = [
+        { type: 'video', src: 'https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-1610-large.mp4' },
+        { type: 'image', src: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=900&q=85' },
+        { type: 'video', src: 'https://assets.mixkit.co/videos/preview/mixkit-purple-nebula-in-space-31591-large.mp4' },
+        { type: 'image', src: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85' }
+      ];
+
+      async function discoverAllMediaSilently() {
+        const results = [];
+        const batchSize = 20;
+
+        for (let start = 1; start <= MAX_INDEX; start += batchSize) {
+          const batchPromises = [];
+          for (let i = start; i < start + batchSize && i <= MAX_INDEX; i++) {
+            batchPromises.push(checkIndexMedia(i));
+          }
+          const batchResults = await Promise.all(batchPromises);
+          for (const item of batchResults) {
+            if (item !== null) results.push(item);
+          }
+          if (results.length > 0 && discoveredMedia.length === 0) {
+            discoveredMedia = [...results];
+            hideInitialLoader();
+            appendMoreSlides(6);
+          } else if (results.length > discoveredMedia.length) {
+            discoveredMedia = [...results];
+          }
+        }
+
+        if (discoveredMedia.length === 0) {
+          discoveredMedia = fallbackDemoMedia;
+          hideInitialLoader();
+          appendMoreSlides(6);
+        }
+      }
+
+      function hideInitialLoader() {
+        if (initialLoader && initialLoader.parentNode) {
+          initialLoader.remove();
+        }
+      }
+
+
+      /* =========================================================================
+         4. SNAP SCROLL OBSERVER & VIDEO INTERACTION (TAP TO PAUSE/RESUME)
+         ========================================================================= */
+      const slideObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const slide = entry.target;
+            const video = slide.querySelector('video');
+
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+              slide.classList.add('is-active');
+              if (video) {
+                video.play().catch(() => {
+                  video.muted = true;
+                  video.play().catch(() => {});
+                });
+              }
+            } else {
+              slide.classList.remove('is-active');
+              if (video && !video.paused) {
+                video.pause();
+              }
+            }
+          });
+        },
+        { root: snapFeed, threshold: [0.25, 0.65] }
+      );
+
+      const infiniteSentinelObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting) && !isAppending && discoveredMedia.length > 0) {
+            appendMoreSlides(5);
+          }
+        },
+        { root: snapFeed, rootMargin: '800px 0px' }
+      );
+
+      let currentSentinel = null;
+
+      function createMediaSlide(mediaItem) {
+        const slide = document.createElement('section');
+        slide.className = 'media-snap-slide';
+
+        const card = document.createElement('div');
+        card.className = 'media-card';
+
+        if (mediaItem.type === 'video') {
+          const video = document.createElement('video');
+          video.src = mediaItem.src;
+          video.loop = true;
+          video.muted = false; // allow video audio
+          video.playsInline = true;
+          video.preload = 'metadata';
+          video.setAttribute('playsinline', '');
+          video.setAttribute('webkit-playsinline', '');
+          video.setAttribute('controlsList', 'nodownload nofullscreen noremoteplayback');
+          video.disablePictureInPicture = true;
+
+          // Tap on video / card to Pause / Resume
+          const togglePlayState = (e) => {
+            e.stopPropagation();
+            if (video.paused) {
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
+          };
+
+          video.addEventListener('click', togglePlayState);
+          card.addEventListener('click', togglePlayState);
+
+          // Handle audio conflict: pause bg.mp3 when video plays
+          video.addEventListener('play', () => {
+            if (!bgAudio.paused) {
+              bgAudio.pause();
+              pausedByVideo = true;
+              updateMusicUI(false);
+            }
+          });
+
+          // Resume bg.mp3 when video pauses (if user wanted music)
+          video.addEventListener('pause', () => {
+            if (pausedByVideo && userWantsMusic) {
+              bgAudio.play().then(() => {
+                pausedByVideo = false;
+                updateMusicUI(true);
+              }).catch(() => {});
+            }
+          });
+
+          card.appendChild(video);
+        } else {
+          const img = document.createElement('img');
+          img.src = mediaItem.src;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.draggable = false;
+          card.appendChild(img);
+        }
+
+        slide.appendChild(card);
+        slideObserver.observe(slide);
+        return slide;
+      }
+
+      function appendMoreSlides(count = 5) {
+        if (discoveredMedia.length === 0) return;
+        isAppending = true;
+
+        if (currentSentinel) {
+          infiniteSentinelObserver.unobserve(currentSentinel);
+        }
+
+        for (let i = 0; i < count; i++) {
+          const mediaItem = discoveredMedia[renderCursor % discoveredMedia.length];
+          renderCursor++;
+          const slide = createMediaSlide(mediaItem);
+          feedContainer.appendChild(slide);
+
+          if (i === count - 2 || count === 1) {
+            currentSentinel = slide;
+            infiniteSentinelObserver.observe(currentSentinel);
+          }
+        }
+
+        isAppending = false;
+      }
+
+      /* =========================================================================
+         5. INITIALIZATION
+         ========================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        initBackgroundAudio();
+        discoverAllMediaSilently();
+      });
+    })();
+  </script>
+</body>
+</html>
